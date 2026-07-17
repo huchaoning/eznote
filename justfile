@@ -17,3 +17,7 @@ clean:
     rm -rf .git/
     rm -f LICENSE
     rm -f README.md
+
+purge: clean
+    rm -f .gitignore
+    rm -f justfile
