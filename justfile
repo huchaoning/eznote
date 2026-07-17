@@ -1,5 +1,8 @@
-push:
-    git add . && git commit -m "$(date '+%Y-%m-%d %H:%M:%S')" && git push
+commit:
+    git add . && git commit -m "$(date '+%Y-%m-%d %H:%M:%S')"
+
+push: commit
+    git push
 
 pull:
     git fetch && git pull
@@ -11,3 +14,6 @@ sync: merge push
 
 clean:
     rm -rf latex.out/
+    rm -rf .git/
+    rm -f LICENSE
+    rm -f README.md
