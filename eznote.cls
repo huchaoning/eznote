@@ -1,18 +1,30 @@
 \ProvidesClass{eznote}
-\LoadClass{article}
+\def\ez@language#1#2{\lowercase{\edef#1{#2}}}
+\DeclareKeys{
+  paper.code = \def\ez@paper{#1paper},
+  code.code = \ez@language\ez@code{#1}
+}
+\SetKeys{paper=b5,code=py}
+\ProcessKeyOptions
+\LoadClass[\ez@paper]{article}
+
 \PassOptionsToPackage{quiet,no-math}{fontspec}
 \RequirePackage[fontset=fandol,UTF8,scheme=chinese]{ctex}
 \ctexset{autoindent=true}
 \RequirePackage[fontsize=8.4pt]{fontsize}
 \RequirePackage[bottom]{footmisc}
 \RequirePackage{amsmath,amssymb,mathrsfs,physics,tcolorbox}
-\RequirePackage[paper=b5paper,left=16mm,right=16mm,top=22mm,bottom=22mm,driver=xetex]{geometry}
+\RequirePackage[hmargin=16mm,vmargin=22mm,driver=xetex]{geometry}
 
 
 % coding
 \RequirePackage{listings}
+\lstalias{none}{}
+\lstalias{py}{Python}
+\lstalias[]{cpp}[11]{C++}
+\lstalias{mma}{Mathematica}
 \lstset{
-    language=Python,
+    language=\ez@code,
     basicstyle=\footnotesize\ttfamily,
     columns=fixed,
     keywordstyle={\color[HTML]{af00db}},
@@ -26,10 +38,17 @@
     numberblanklines=false
 }
 
+\lstnewenvironment{ezcode}[1][\ez@code]{%
+  \ez@language\ez@lang{#1}%
+  \ifx\ez@lang\ez@code\else\lstset{language=\ez@lang}\fi
+}{}
+
 
 % font
 \RequirePackage[T1]{fontenc}
-\RequirePackage{anyfontsize,stix2,times,sourcecodepro}
+\RequirePackage{anyfontsize,times,sourcecodepro}
+\let\ez@text\text
+\protected\def\text#1{\ez@text{\fontfamily{cmr}\selectfont #1}}
 \RequirePackage{silence}
 \WarningsOff[latexfont]
 
@@ -51,6 +70,19 @@
 \RequirePackage{enumitem}
 \setlist{nosep}
 
+\newcounter{ezquestion}
+\newenvironment{ezqa}{%
+  \begin{description}[leftmargin=2.7em,labelwidth=2.2em,labelsep=.5em,
+                      align=left,listparindent=1em]
+  \def\Q{%
+    \setlength{\itemsep}{.5em}%
+    \refstepcounter{ezquestion}%
+    \item[Q\theezquestion.]\itshape}
+  \def\A{%
+    \setlength{\itemsep}{0pt}%
+    \item[A\theezquestion.]\upshape}
+}{\end{description}}
+
 
 % title & section
 \RequirePackage{titlesec}
@@ -66,13 +98,16 @@
   {\sffamily\normalsize\raggedright}
   {\thesubsubsection}{1em}{}
   
-\makeatletter
+\author{}
 \def\maketitle{%
   \vspace*{-12mm}%
   {\centering\sffamily\LARGE\@title\par}%
+  \ifx\@author\@empty\else
+    \medskip
+    {\centering\normalsize\itshape\let\and\quad\@author\par}%
+  \fi
   \bigskip\smallskip
 }
-\makeatother
 
 
 % footnote

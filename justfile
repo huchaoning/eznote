@@ -14,10 +14,10 @@ sync: merge push
 
 clean:
     rm -rf latex.out/
+
+purge: clean
     rm -rf .git/
     rm -f LICENSE
     rm -f README.md
-
-purge: clean
     rm -f .gitignore
     rm -f justfile
